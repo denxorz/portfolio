@@ -1,5 +1,5 @@
 <template>
-  <v-container class="fill-height fixed-top-margin" :max-width="$vuetify.display.smAndDown ? '100vw' : '1440px'" style="padding: 20px;">
+  <v-container class="fixed-top-margin" :max-width="$vuetify.display.smAndDown ? '100vw' : '1440px'" style="padding: 20px;">
     <div class="mb-2">
       <div class="d-flex flex-column flex-md-row align-center justify-center mb-8 header-fixed-height">
         <v-avatar class="mr-0 mr-md-4 mb-2 mb-md-0" size="72px">
@@ -42,35 +42,46 @@
         </div>
       </div>
 
-      <v-row align="center" class="mb-4">
-        <v-col cols="12" md="12">
-          <div class="tag-filter-responsive d-flex flex-wrap gap-2 justify-center">
-            <v-chip
-              v-for="tag in allTags"
-              :key="tag"
-              class="ma-1"
-              :color="selectedTag === tag ? 'primary' : 'default'"
-              style="cursor: pointer; user-select: none"
-              :variant="selectedTag === tag ? 'elevated' : 'outlined'"
-              @click="toggleTag(tag)"
-            >
-              <v-avatar v-if="tagImage(tag)" class="tag-logo" size="20" start>
-                <v-img contain :src="tagImage(tag)!" />
-              </v-avatar>
-              <v-icon v-else size="small" start>{{ tagIcon(tag) }}</v-icon>
-              {{ tag }}
-            </v-chip>
-          </div>
-        </v-col>
-      </v-row>
+      <div class="tag-filters">
+        <button
+          v-for="tag in allTags"
+          :key="tag"
+          :aria-pressed="selectedTags.includes(tag)"
+          class="tag-chip"
+          :class="{ 'is-selected': selectedTags.includes(tag) }"
+          type="button"
+          @click="toggleTag(tag)"
+        >
+          <span class="tag-mark" :class="{ 'has-logo': tagImage(tag) }">
+            <img v-if="tagImage(tag)" alt="" :src="tagImage(tag)!">
+            <v-icon v-else size="15">{{ tagIcon(tag) }}</v-icon>
+          </span>
+          <span class="tag-label">{{ tag }}</span>
+        </button>
+      </div>
+
+      <p class="filter-summary" aria-live="polite">
+        <span
+          v-for="(part, index) in filterSummary"
+          :key="index"
+          :class="{ 'filter-summary-tag': part.emphasis }"
+        >{{ part.text }}</span>
+      </p>
 
       <v-row>
-        <template v-if="selectedTag === 'involves cats'">
+        <template v-if="selectedTags.includes('involves cats')">
           <v-col cols="12">
             <Cats />
           </v-col>
         </template>
-        <ProjectsGrid :projects="projectsWithLayout" />
+        <v-col
+          v-if="selectedTags.length > 0 && filteredProjects.length === 0 && !selectedTags.includes('involves cats')"
+          class="text-center text-body-2 text-medium-emphasis py-8"
+          cols="12"
+        >
+          No projects match all selected filters.
+        </v-col>
+        <ProjectsGrid v-else :projects="projectsWithLayout" />
       </v-row>
     </div>
   </v-container>
@@ -150,21 +161,40 @@
     return tagImages[tag] ?? null
   }
 
-  const selectedTag = ref<string | null>(null)
+  const selectedTags = ref<string[]>([])
+
+  const filterSummary = computed(() => {
+    const tags = selectedTags.value
+    if (tags.length === 0) {
+      return [{ text: 'All projects', emphasis: false }]
+    }
+
+    const parts = [{ text: 'Projects ', emphasis: false }]
+    tags.forEach((tag, index) => {
+      if (index > 0) {
+        const last = index === tags.length - 1
+        const join = last ? (tags.length > 2 ? ', and ' : ' and ') : ', '
+        parts.push({ text: join, emphasis: false })
+      }
+      parts.push({ text: tag, emphasis: true })
+    })
+    return parts
+  })
 
   function toggleTag (tag: string) {
-    selectedTag.value = selectedTag.value === tag ? null : tag
+    selectedTags.value = selectedTags.value.includes(tag)
+      ? selectedTags.value.filter(selected => selected !== tag)
+      : [...selectedTags.value, tag]
   }
 
   const filteredProjects = computed<Project[]>(() => {
-    if (!selectedTag.value) {
+    if (selectedTags.value.length === 0) {
       return projects
     }
 
-    return projects.filter((project: Project) => {
-      const matches = project.tags && project.tags.includes(selectedTag.value!)
-      return matches
-    })
+    return projects.filter((project: Project) =>
+      selectedTags.value.every(tag => project.tags?.includes(tag)),
+    )
   })
 
   const projectsWithLayout = computed<Project[]>(() => {
@@ -225,19 +255,112 @@
   .mb-md-0 {
     margin-bottom: 0 !important;
   }
-  .tag-filter-responsive {
+  .tag-filters {
     max-width: 100vw;
-    overflow-x: visible;
   }
 }
 :global(body) {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 .fixed-top-margin {
   margin-top: 32px;
 }
-.tag-logo {
+.tag-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 1040px;
+  margin-inline: auto;
+}
+.filter-summary {
+  margin: 14px auto 28px;
+  max-width: 720px;
+  padding-inline: 12px;
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.55);
+}
+.filter-summary-tag {
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 500;
+}
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 12px 4px 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.03));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.9);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.16s ease;
+}
+.tag-chip:hover {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.28);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05));
+  transform: translateY(-1px);
+}
+.tag-chip:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.75);
+  outline-offset: 2px;
+}
+.tag-chip.is-selected {
+  color: #161616;
+  border-color: transparent;
+  background: #f3f3f4;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+  transform: none;
+}
+.tag-chip.is-selected:hover {
+  color: #161616;
+  background: #fff;
+  border-color: transparent;
+}
+.tag-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
   flex-shrink: 0;
-  background: white;
+  overflow: hidden;
+}
+.tag-mark.has-logo {
+  background: #fff;
+}
+.tag-mark img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+.tag-chip.is-selected .tag-mark {
+  background: rgba(0, 0, 0, 0.07);
+}
+.tag-chip.is-selected .tag-mark.has-logo {
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+.tag-chip :deep(.v-icon) {
+  color: currentColor;
 }
 </style>
