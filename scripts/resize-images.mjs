@@ -20,7 +20,7 @@ for (const file of fs.readdirSync(outputDir)) {
   }
 }
 
-const raster = /\.(jpe?g|png|webp|avif)$/i
+const raster = /\.(?:jpe?g|png|webp|avif)$/i
 const bestByName = new Map()
 
 for (const inputDir of inputDirs) {

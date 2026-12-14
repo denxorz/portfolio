@@ -10,6 +10,7 @@
       >
         <v-card-title>Max</v-card-title>
         <v-card-subtitle>Part of the furry crew</v-card-subtitle>
+
         <v-img
           alt="Max"
           class="mx-auto mt-2 cat-img"
@@ -25,6 +26,7 @@
       >
         <v-card-title>Jochem</v-card-title>
         <v-card-subtitle>Part of the furry crew</v-card-subtitle>
+
         <v-img
           alt="Jochem"
           class="mx-auto mt-2 cat-img"

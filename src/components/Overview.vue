@@ -5,11 +5,14 @@
         <v-avatar class="mr-0 mr-md-4 mb-2 mb-md-0" size="72px">
           <v-img height="72" src="/assets/projects/me.avif" />
         </v-avatar>
+
         <div class="text-center">
           <div class="text-body-1  mb-n1">
             Projects that work with code build by
           </div>
+
           <h1 class="text-h4 text-md-h2 font-weight-bold">Dennis Geldhof</h1>
+
           <div class="d-flex justify-center mt-2 flex-wrap">
             <a
               aria-label="LinkedIn"
@@ -20,6 +23,7 @@
             >
               <v-icon color="white" size="28">mdi-linkedin</v-icon>
             </a>
+
             <a
               aria-label="Stack Overflow"
               class="mr-2 mb-2"
@@ -29,6 +33,7 @@
             >
               <v-icon color="white" size="28">mdi-stack-overflow</v-icon>
             </a>
+
             <a
               aria-label="GitHub"
               class="mb-2"
@@ -56,11 +61,12 @@
             <img v-if="tagImage(tag)" alt="" :src="tagImage(tag)!">
             <v-icon v-else size="15">{{ tagIcon(tag) }}</v-icon>
           </span>
+
           <span class="tag-label">{{ tag }}</span>
         </button>
       </div>
 
-      <p class="filter-summary" aria-live="polite">
+      <p aria-live="polite" class="filter-summary">
         <span
           v-for="(part, index) in filterSummary"
           :key="index"
@@ -74,6 +80,7 @@
             <Cats />
           </v-col>
         </template>
+
         <v-col
           v-if="selectedTags.length > 0 && filteredProjects.length === 0 && !selectedTags.includes('involves cats')"
           class="text-center text-body-2 text-medium-emphasis py-8"
@@ -81,6 +88,7 @@
         >
           No projects match all selected filters.
         </v-col>
+
         <ProjectsGrid v-else :projects="projectsWithLayout" />
       </v-row>
     </div>
@@ -170,14 +178,14 @@
     }
 
     const parts = [{ text: 'Projects ', emphasis: false }]
-    tags.forEach((tag, index) => {
+    for (const [index, tag] of tags.entries()) {
       if (index > 0) {
         const last = index === tags.length - 1
         const join = last ? (tags.length > 2 ? ', and ' : ' and ') : ', '
         parts.push({ text: join, emphasis: false })
       }
       parts.push({ text: tag, emphasis: true })
-    })
+    }
     return parts
   })
 

@@ -7,6 +7,7 @@
   >
     <v-card-title>{{ props.project.title }}</v-card-title>
     <v-card-subtitle>{{ props.project.subtitle }}</v-card-subtitle>
+
     <v-img
       class="mt-2"
       cover
