@@ -7,11 +7,11 @@
         </v-avatar>
 
         <div class="text-center">
-          <div class="text-body-1  mb-n1">
+          <div class="text-body-large mb-n1">
             Projects that work with code build by
           </div>
 
-          <h1 class="text-h4 text-md-h2 font-weight-bold">Dennis Geldhof</h1>
+          <h1 class="text-headline-large text-md-display-large font-weight-bold">Dennis Geldhof</h1>
 
           <div class="d-flex justify-center mt-2 flex-wrap">
             <a
@@ -83,7 +83,7 @@
 
         <v-col
           v-if="selectedTags.length > 0 && filteredProjects.length === 0 && !selectedTags.includes('involves cats')"
-          class="text-center text-body-2 text-medium-emphasis py-8"
+          class="text-center text-body-medium text-medium-emphasis py-8"
           cols="12"
         >
           No projects match all selected filters.
@@ -254,7 +254,7 @@
 
 <style scoped>
 @media (max-width: 600px) {
-  .text-h2 {
+  .text-display-large {
     font-size: 2rem !important;
   }
   .mr-md-4 {

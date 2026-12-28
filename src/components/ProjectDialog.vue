@@ -13,7 +13,7 @@
         </v-col>
 
         <v-col class="pl-4 d-flex flex-column" :cols="$vuetify.display.smAndDown ? 12 : 7" style="align-self: flex-start;">
-          <v-card-title class="text-h5 mb-2 pa-0">{{ project.title }}</v-card-title>
+          <v-card-title class="text-headline-small mb-2 pa-0">{{ project.title }}</v-card-title>
           <v-card-subtitle class="mb-2 pa-0">{{ project.subtitle ?? '' }}</v-card-subtitle>
 
           <div v-if="project.url" class="mb-2">

@@ -45,7 +45,13 @@ export default defineConfig({
     }),
   ],
   optimizeDeps: {
-    exclude: ['vuetify'],
+    include: [
+      'vuetify/components/VOverlay',
+      'vuetify/components/VDialog',
+      'vuetify/components/VMenu',
+      'vuetify/components/VSelect',
+      'vuetify/components/VTooltip',
+    ],
   },
   define: { 'process.env': {} },
   resolve: {
